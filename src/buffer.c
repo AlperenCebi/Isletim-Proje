@@ -19,9 +19,11 @@
 #include "buffer.h"
 #include "common/utils.h"
 
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 /* ==============================================================
  * Kilitlenme (deadlock) modülü ile bağlantı noktaları
@@ -48,6 +50,13 @@ __attribute__((weak)) void kaynak_aldi(const char *thread_adi, const char *kayna
 }
 
 __attribute__((weak)) void kaynak_birakti(const char *thread_adi, const char *kaynak_adi)
+{
+    (void)thread_adi;
+    (void)kaynak_adi;
+}
+
+/* Thread bir kilidi beklerken süre doldu ve beklemekten vazgeçti. */
+__attribute__((weak)) void kaynak_vazgecti(const char *thread_adi, const char *kaynak_adi)
 {
     (void)thread_adi;
     (void)kaynak_adi;
@@ -267,4 +276,110 @@ void tampon_kapat(Tampon *t)
     pthread_cond_broadcast(&t->dolu_degil);
     pthread_cond_broadcast(&t->bos_degil);
     pthread_mutex_unlock(&t->kilit);
+}
+
+/* ==============================================================
+ * Kilitlenme modu (Deney 3) için iki tampon arası aktarma
+ * ============================================================== */
+
+/*
+ * Kilidi en fazla 'ms' milisaniye bekleyerek almaya çalışır.
+ * Alırsa 1, süre dolarsa 0 döner.
+ * pthread_mutex_timedlock mutlak bir zaman ister (şu an + ms).
+ */
+static int kilidi_al_sureli(Tampon *t, const char *thread_adi, int ms)
+{
+    struct timespec son_an;
+    int sonuc;
+
+    clock_gettime(CLOCK_REALTIME, &son_an);
+    son_an.tv_sec += ms / 1000;
+    son_an.tv_nsec += (long)(ms % 1000) * 1000000L;
+    if (son_an.tv_nsec >= 1000000000L) {     /* nanosaniye taşmasını düzelt */
+        son_an.tv_sec += 1;
+        son_an.tv_nsec -= 1000000000L;
+    }
+
+    kaynak_bekliyor(thread_adi, t->ad);
+    sonuc = pthread_mutex_timedlock(&t->kilit, &son_an);
+    if (sonuc == ETIMEDOUT) {
+        kaynak_vazgecti(thread_adi, t->ad);
+        return 0;
+    }
+    kaynak_aldi(thread_adi, t->ad);
+    log_yaz("%s, %s kilidini aldi", thread_adi, t->ad);
+    return 1;
+}
+
+int tampon_aktar(Tampon *giris, Tampon *cikis, const char *thread_adi,
+                 int zaman_asimi_ms, int *deger, double *bloke_ms)
+{
+    double baslangic = zaman_ms();
+
+    if (bloke_ms != NULL) {
+        *bloke_ms = 0.0;
+    }
+
+    /* 1) Giriş tamponunun kilidini al ve içinde eleman olmasını bekle. */
+    kilidi_al(giris, thread_adi);
+    while (giris->sayi == 0 && !giris->kapaniyor) {
+        kosulda_bekle(giris, &giris->bos_degil, thread_adi);
+    }
+    if (giris->kapaniyor) {
+        kilidi_birak(giris, thread_adi);
+        return TAMPON_KAPANDI;
+    }
+
+    /*
+     * 2) Giriş kilidi ELİMİZDEYKEN çıkış kilidini iste (tut ve bekle).
+     *    Kilitlenme tam olarak burada oluşur.
+     */
+    log_yaz("%s, %s kilidini tutarken %s kilidini bekliyor",
+            thread_adi, giris->ad, cikis->ad);
+    if (!kilidi_al_sureli(cikis, thread_adi, zaman_asimi_ms)) {
+        /* Kurtarma: tutulan kilidi bırak ki karşı taraf devam edebilsin. */
+        log_yaz("%s, %s kilidini %d ms'de alamadi -> %s kilidini birakip tekrar deneyecek",
+                thread_adi, cikis->ad, zaman_asimi_ms, giris->ad);
+        kilidi_birak(giris, thread_adi);
+        if (bloke_ms != NULL) {
+            *bloke_ms = zaman_ms() - baslangic;
+        }
+        return TAMPON_ZAMAN_ASIMI;
+    }
+
+    /*
+     * 3) Çıkış tamponu doluysa iki kilidi de bırak ve sonra tekrar dene.
+     *    (Burada koşul değişkeninde beklenseydi giriş kilidi süresiz
+     *    tutulmuş olurdu.) Eleman henüz alınmadığı için kayıp olmaz.
+     */
+    if (cikis->sayi == cikis->kapasite || cikis->kapaniyor) {
+        int kapandi = cikis->kapaniyor;
+        kilidi_birak(cikis, thread_adi);
+        kilidi_birak(giris, thread_adi);
+        if (bloke_ms != NULL) {
+            *bloke_ms = zaman_ms() - baslangic;
+        }
+        return kapandi ? TAMPON_KAPANDI : TAMPON_TEKRAR_DENE;
+    }
+
+    /* --- Kritik bölge: iki tampon birlikte değiştiriliyor --- */
+    *deger = giris->veri[giris->bas];
+    giris->bas = (giris->bas + 1) % giris->kapasite;
+    giris->sayi--;
+
+    cikis->veri[cikis->son] = *deger;
+    cikis->son = (cikis->son + 1) % cikis->kapasite;
+    cikis->sayi++;
+
+    log_yaz("%s, %d degerini %s tamponundan %s tamponuna aktardi",
+            thread_adi, *deger, giris->ad, cikis->ad);
+    /* --- Kritik bölge sonu --- */
+
+    pthread_cond_signal(&giris->dolu_degil);  /* girişte yer açıldı   */
+    pthread_cond_signal(&cikis->bos_degil);   /* çıkışa eleman geldi */
+
+    /* Kilitler alındıkları sıranın tersiyle bırakılır. */
+    kilidi_birak(cikis, thread_adi);
+    kilidi_birak(giris, thread_adi);
+    return TAMPON_TAMAM;
 }

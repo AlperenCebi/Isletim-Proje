@@ -86,4 +86,28 @@ int tampon_eleman_sayisi(Tampon *t);
  */
 void tampon_kapat(Tampon *t);
 
+/* tampon_aktar() fonksiyonunun ek dönüş kodu */
+#define TAMPON_ZAMAN_ASIMI  -3  /* İkinci kilit beklenen sürede alınamadı (kilitlenme) */
+#define TAMPON_TEKRAR_DENE  -4  /* Çıkış tamponu doluydu, aktarım yapılmadı   */
+
+/*
+ * KİLİTLENME MODU İÇİN (Deney 3):
+ * Giriş tamponundan bir eleman alıp çıkış tamponuna aktarır; bunu yaparken
+ * giriş tamponunun kilidini BIRAKMADAN çıkış tamponunun kilidini ister
+ * ("tut ve bekle" - hold and wait).
+ *
+ * İki thread bunu zıt yönlerde yaparsa (biri A->B, diğeri B->A)
+ * döngüsel bekleme oluşur ve kilitlenme (deadlock) meydana gelir:
+ *   C3: A'yı tutuyor, B'yi bekliyor
+ *   C4: B'yi tutuyor, A'yı bekliyor
+ *
+ * Programın sonsuza kadar donmaması için ikinci kilit en fazla
+ * zaman_asimi_ms kadar beklenir. Süre dolarsa thread tuttuğu kilidi
+ * bırakır (kurtarma) ve TAMPON_ZAMAN_ASIMI döner; çağıran taraf tekrar dener.
+ *   deger    : Aktarılan eleman buraya yazılır
+ *   bloke_ms : Beklenen toplam süre (ms), NULL olabilir
+ */
+int tampon_aktar(Tampon *giris, Tampon *cikis, const char *thread_adi,
+                 int zaman_asimi_ms, int *deger, double *bloke_ms);
+
 #endif /* BUFFER_H */
