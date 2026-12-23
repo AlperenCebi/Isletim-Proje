@@ -1,0 +1,14 @@
+# Ortak Makefile'a dokunmadan Kişi 3 modülleri üzerinde bağımsız test çalıştırır.
+CC ?= cc
+CFLAGS ?= -std=c11 -Wall -Wextra -Wpedantic -Werror -O2
+SOURCES := src/common/utils.c src/metrics.c tests/test_kisi3.c
+BUILD_DIR := .test-build
+.PHONY: test clean
+test: $(BUILD_DIR)/test_kisi3
+	./$(BUILD_DIR)/test_kisi3
+$(BUILD_DIR)/test_kisi3: $(SOURCES) src/common/utils.h src/metrics.h
+	mkdir -p $(BUILD_DIR)
+	$(CC) $(CFLAGS) -pthread $(SOURCES) -o $@
+clean:
+	rm -f $(BUILD_DIR)/test_kisi3
+	rmdir $(BUILD_DIR) 2>/dev/null || true
