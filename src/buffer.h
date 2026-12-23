@@ -1,0 +1,89 @@
+/*
+ * buffer.h
+ * --------------------------------------------------------------
+ * Sınırlı tampon (bounded buffer) modülünün arayüzü.
+ *
+ * Üretici ve tüketici iş parçacıkları (thread) birbirine veriyi bu
+ * tampon üzerinden aktarır. Tampon dairesel (circular) bir dizi olarak
+ * tutulur ve sabit bir kapasitesi vardır.
+ *
+ * Senkronizasyon:
+ *   - kilit       : Tampona aynı anda yalnızca bir thread'in erişmesini
+ *                   sağlayan mutex (karşılıklı dışlama / kritik bölge).
+ *   - dolu_degil  : Tampon doluyken bekleyen üreticileri uyandırmak
+ *                   için kullanılan koşul değişkeni.
+ *   - bos_degil   : Tampon boşken bekleyen tüketicileri uyandırmak
+ *                   için kullanılan koşul değişkeni.
+ * --------------------------------------------------------------
+ */
+#ifndef BUFFER_H
+#define BUFFER_H
+
+#include <pthread.h>
+
+#define TAMPON_AD_UZUNLUK 16
+
+/* Tampon fonksiyonlarının dönüş kodları */
+#define TAMPON_TAMAM      0   /* İşlem başarılı                          */
+#define TAMPON_KAPANDI   -1   /* Program kapanıyor, işlem yapılmadı      */
+#define TAMPON_HATA      -2   /* Geçersiz parametre veya bellek hatası  */
+
+/* Sınırlı tampon yapısı */
+typedef struct {
+    char ad[TAMPON_AD_UZUNLUK];   /* Tamponun adı, örn. "A" veya "B"        */
+    int *veri;                    /* Elemanların tutulduğu dairesel dizi    */
+    int kapasite;                 /* En fazla kaç eleman tutulabileceği     */
+    int sayi;                     /* Şu an tamponda kaç eleman olduğu       */
+    int bas;                      /* Bir sonraki çıkarılacak elemanın yeri  */
+    int son;                      /* Bir sonraki eklenecek elemanın yeri    */
+    int kapaniyor;                /* 1 ise program kapanıyor demektir       */
+
+    pthread_mutex_t kilit;        /* Kritik bölgeyi koruyan mutex           */
+    pthread_cond_t dolu_degil;    /* "Tampon artık dolu değil" sinyali      */
+    pthread_cond_t bos_degil;     /* "Tampon artık boş değil" sinyali       */
+} Tampon;
+
+/*
+ * Tamponu hazırlar: belleği ayırır, mutex ve koşul değişkenlerini başlatır.
+ * Başarılıysa TAMPON_TAMAM, değilse TAMPON_HATA döner.
+ */
+int tampon_olustur(Tampon *t, const char *ad, int kapasite);
+
+/* Tamponun belleğini ve senkronizasyon nesnelerini serbest bırakır. */
+void tampon_yok_et(Tampon *t);
+
+/*
+ * Tampona bir eleman ekler. Tampon doluysa yer açılana kadar bekler.
+ *   thread_adi : Loglarda görünecek thread adı (örn. "P1")
+ *   deger      : Eklenecek tamsayı
+ *   bloke_ms   : NULL değilse, tampon dolu olduğu için beklenen süre
+ *                (milisaniye) buraya yazılır. Performans ölçümünde kullanılır.
+ * Dönüş: TAMPON_TAMAM ya da program kapanıyorsa TAMPON_KAPANDI.
+ */
+int tampon_ekle(Tampon *t, const char *thread_adi, int deger, double *bloke_ms);
+
+/*
+ * Tampondan bir eleman çıkarır (eleman tampondan silinir).
+ * Tampon boşsa eleman gelene kadar bekler.
+ *   deger    : Çıkarılan eleman buraya yazılır
+ *   bloke_ms : NULL değilse, tampon boş olduğu için beklenen süre (ms)
+ * Dönüş: TAMPON_TAMAM ya da program kapanıyorsa TAMPON_KAPANDI.
+ */
+int tampon_cikar(Tampon *t, const char *thread_adi, int *deger, double *bloke_ms);
+
+/* Tampon doluysa 1, değilse 0 döner (kilit alınarak okunur). */
+int tampon_dolu_mu(Tampon *t);
+
+/* Tampon boşsa 1, değilse 0 döner (kilit alınarak okunur). */
+int tampon_bos_mu(Tampon *t);
+
+/* Tampondaki anlık eleman sayısını döner (kilit alınarak okunur). */
+int tampon_eleman_sayisi(Tampon *t);
+
+/*
+ * Kapanış sinyali verir: bekleyen tüm üretici ve tüketicileri uyandırır.
+ * Uyanan thread'ler TAMPON_KAPANDI alır ve döngülerinden çıkar.
+ */
+void tampon_kapat(Tampon *t);
+
+#endif /* BUFFER_H */
