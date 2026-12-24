@@ -62,6 +62,17 @@ __attribute__((weak)) void kaynak_vazgecti(const char *thread_adi, const char *k
     (void)kaynak_adi;
 }
 
+/*
+ * Thread, tampon dolu/boş olduğu için koşul değişkeninde uyumaya başladı.
+ * (pthread_cond_wait bu sırada mutex'i bırakır; kilitlenme modülü de
+ * kaynağın sahipliğini kaldırır ve thread'i "bloke" olarak işaretler.)
+ */
+__attribute__((weak)) void kaynak_kosul_bekliyor(const char *thread_adi, const char *kaynak_adi)
+{
+    (void)thread_adi;
+    (void)kaynak_adi;
+}
+
 /* --------------------------------------------------------------
  * Yardımcı fonksiyonlar: kilidi alırken/bırakırken hem log yazar hem de
  * kilitlenme modülüne haber verir. Tampon içinde mutex'e doğrudan
@@ -85,11 +96,13 @@ static void kilidi_birak(Tampon *t, const char *thread_adi)
 /*
  * Koşul değişkeninde bekler. pthread_cond_wait mutex'i bekleme süresince
  * otomatik olarak bırakır, uyanınca yeniden alır. Kilitlenme modülünün
- * doğru tabloyu tutabilmesi için bu iki an da ona bildirilir.
+ * doğru tabloyu tutabilmesi için bu iki an da ona bildirilir:
+ *   - uyumadan önce: kaynak_kosul_bekliyor (kilit bırakıldı, thread bloke)
+ *   - uyanınca     : kaynak_aldi (kilit yeniden alındı)
  */
 static void kosulda_bekle(Tampon *t, pthread_cond_t *kosul, const char *thread_adi)
 {
-    kaynak_birakti(thread_adi, t->ad);
+    kaynak_kosul_bekliyor(thread_adi, t->ad);
     pthread_cond_wait(kosul, &t->kilit);
     kaynak_aldi(thread_adi, t->ad);
 }

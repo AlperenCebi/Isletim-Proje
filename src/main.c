@@ -12,7 +12,7 @@
  * Akış:
  *   1) Config dosyası okunur (config_oku - Kişi 2).
  *   2) Config'teki her tampon için sınırlı tampon oluşturulur.
- *   3) Kilitlenme izleyicisi başlatılır (Kişi 2).
+ *   3) Kilitlenme modülü hazırlanır ve izleyicisi başlatılır (Kişi 2).
  *   4) Her iş parçacığı için bağlam hazırlanır ve thread başlatılır.
  *   5) "t" saniye beklenir (Ctrl+C ile erken de durdurulabilir).
  *   6) Kapanış: çalışma bayrağı indirilir, tamponlar kapatılarak
@@ -42,6 +42,7 @@
  * program yine derlenir ve bunlar hiçbir şey yapmaz. Kişi 2 aynı
  * isimlerle fonksiyon yazdığında otomatik olarak onunkiler kullanılır.
  * ============================================================== */
+__attribute__((weak)) int deadlock_hazirla(const Ayarlar *a) { (void)a; return 0; }
 __attribute__((weak)) void kilitlenme_izleyici_baslat(void) {}
 __attribute__((weak)) void kilitlenme_izleyici_durdur(void) {}
 __attribute__((weak)) long tespit_edilen_kilitlenme_sayisi(void) { return -1; }
@@ -218,7 +219,15 @@ int main(int argc, char *argv[])
     /* Ctrl+C gelirse programı düzgün kapatabilmek için sinyali yakala. */
     signal(SIGINT, sinyal_yakala);
 
-    /* ---------- 3) Kilitlenme izleyicisini başlat ---------- */
+    /* ---------- 3) Kilitlenme modülünü hazırla ve izleyiciyi başlat ---------- */
+    /* Takip tablosu, thread'ler kilit almaya başlamadan önce kurulmalıdır. */
+    if (deadlock_hazirla(&ayarlar) != 0) {
+        fprintf(stderr, "HATA: Kilitlenme modulu hazirlanamadi\n");
+        for (i = 0; i < ayarlar.tampon_sayisi; i++) {
+            tampon_yok_et(&tamponlar[i]);
+        }
+        return 1;
+    }
     kilitlenme_izleyici_baslat();
 
     /* ---------- 4) Thread'leri başlat ---------- */
