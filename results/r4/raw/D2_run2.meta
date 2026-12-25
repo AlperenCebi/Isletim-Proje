@@ -1,0 +1,6 @@
+scenario=D2
+run=2
+config=configs/D2.cfg
+start_utc=2026-12-24T17:52:48Z
+end_utc=2026-12-24T17:53:48Z
+exit_code=0

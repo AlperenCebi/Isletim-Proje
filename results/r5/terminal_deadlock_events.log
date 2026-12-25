@@ -1,0 +1,115 @@
+=== GERCEK TERMINAL CIKTISI: KILITLENME TESPITI VE KURTARMA (configs/kilitlenme_test.txt, 10 sn, deneme 3) ===
+
+--- CONFIG BILGILERI ---
+Calisma suresi: 10 saniye
+Deadlock modu: Aktif
+
+Tamponlar (2):
+A: kapasite=5
+B: kapasite=5
+
+Threadler (9):
+P1 | Uretici | Giris: - | Cikis: A | Sure: 10 ms
+P2 | Uretici | Giris: - | Cikis: A | Sure: 10 ms
+P3 | Uretici | Giris: - | Cikis: B | Sure: 10 ms
+P4 | Uretici | Giris: - | Cikis: B | Sure: 10 ms
+C1 | Tuketici | Giris: A | Cikis: - | Sure: 10 ms
+C2 | Tuketici | Giris: B | Cikis: - | Sure: 10 ms
+C3 | Tuketici | Giris: A | Cikis: B | Sure: 10 ms
+C4 | Tuketici | Giris: B | Cikis: A | Sure: 10 ms
+C5 | Tuketici | Giris: A | Cikis: - | Sure: 10 ms
+Sistem baslatiliyor: 2 tampon, 9 thread, 10 sn, kilitlenme modu ACIK
+[0 ms] [P1] P1 baslatildi (uretici, A tamponuna her 10 ms'de bir)
+[0 ms] [P1] P1, A kilidini aldi
+[0 ms] [P1] P1, A tamponuna 1 ekledi (doluluk 1/5)
+[0 ms] [P1] P1, A kilidini birakti
+[0 ms] [P2] P2 baslatildi (uretici, A tamponuna her 10 ms'de bir)
+[0 ms] [P2] P2, A kilidini aldi
+[0 ms] [P2] P2, A tamponuna 1 ekledi (doluluk 2/5)
+[0 ms] [P2] P2, A kilidini birakti
+[0 ms] [P3] P3 baslatildi (uretici, B tamponuna her 10 ms'de bir)
+[0 ms] [P3] P3, B kilidini aldi
+
+=== GERCEK DEADLOCK TESPIT VE KURTARMA SATIRLARI ===
+11488-[4108 ms] [C3] C3, A kilidini aldi
+11489-[4108 ms] [C3] C3, A kilidini tutarken B kilidini bekliyor
+11490-[4108 ms] [C4] C4, B kilidini aldi
+11491-[4108 ms] [C4] C4, B kilidini tutarken A kilidini bekliyor
+11492:[4111 ms] [MONITOR] Kilitlenme tespit edildi (#1): [C3, C4]
+11493:[4408 ms] [C3] C3, B kilidini 300 ms'de alamadi -> A kilidini birakip tekrar deneyecek
+11494-[4408 ms] [C3] C3, A kilidini birakti
+11495:[4408 ms] [C4] C4, A kilidini 300 ms'de alamadi -> B kilidini birakip tekrar deneyecek
+11496-[4408 ms] [C4] C4, B kilidini birakti
+11497-[4408 ms] [P1] P1, A kilidini aldi
+11498-[4408 ms] [P1] P1, A tamponu dolu, bekliyor
+11499-[4408 ms] [P3] P3, B kilidini aldi
+--
+11517-[4418 ms] [C4] C4, B kilidini aldi
+11518-[4418 ms] [C4] C4, B kilidini tutarken A kilidini bekliyor
+11519-[4418 ms] [C3] C3, A kilidini aldi
+11520-[4418 ms] [C3] C3, A kilidini tutarken B kilidini bekliyor
+11521:[4423 ms] [MONITOR] Kilitlenme tespit edildi (#2): [C3, C4]
+11522:[4718 ms] [C4] C4, A kilidini 300 ms'de alamadi -> B kilidini birakip tekrar deneyecek
+11523-[4718 ms] [C4] C4, B kilidini birakti
+11524-[4718 ms] [C3] C3, B kilidini aldi
+11525-[4718 ms] [C3] C3, B kilidini birakti
+11526-[4718 ms] [C3] C3, A kilidini birakti
+--
+20398-[7930 ms] [C3] C3, A kilidini aldi
+20399-[7930 ms] [C3] C3, A kilidini tutarken B kilidini bekliyor
+20400-[7930 ms] [C4] C4, B kilidini aldi
+20401-[7930 ms] [C4] C4, B kilidini tutarken A kilidini bekliyor
+20402:[7940 ms] [MONITOR] Kilitlenme tespit edildi (#3): [C3, C4]
+20403:[8230 ms] [C4] C4, A kilidini 300 ms'de alamadi -> B kilidini birakip tekrar deneyecek
+20404-[8231 ms] [C4] C4, B kilidini birakti
+20405:[8231 ms] [C3] C3, B kilidini 300 ms'de alamadi -> A kilidini birakip tekrar deneyecek
+20406-[8231 ms] [C3] C3, A kilidini birakti
+20407-[8231 ms] [C2] C2, B kilidini aldi
+20408-[8231 ms] [C2] C2, B tamponundan 373 aldi (doluluk 4/5)
+20409-[8231 ms] [C5] C5, A kilidini aldi
+--
+20675-[8330 ms] [C4] C4, B kilidini aldi
+20676-[8330 ms] [C4] C4, B kilidini tutarken A kilidini bekliyor
+20677-[8330 ms] [C3] C3, A kilidini aldi
+20678-[8330 ms] [C3] C3, A kilidini tutarken B kilidini bekliyor
+20679:[8333 ms] [MONITOR] Kilitlenme tespit edildi (#4): [C3, C4]
+20680:[8630 ms] [C4] C4, A kilidini 300 ms'de alamadi -> B kilidini birakip tekrar deneyecek
+20681-[8630 ms] [C4] C4, B kilidini birakti
+20682-[8630 ms] [C3] C3, B kilidini aldi
+
+=== SONUC OZETI ===
+C1   tuketici         0       875        1.366     1192.370          0
+C2   tuketici         0       875        1.372     1185.997          0
+C3   tuketici         5         5        1.521     1200.722          2
+C4   tuketici        26        26        1.518     1200.718          4
+C5   tuketici         0       875        1.366     1191.916          0
+---------------------------------------------
+Kilitlenme (zaman asimi)  : 6 kez, 35.95 kez/dakika
+Kilitlenme (izleyici WFG) : 4 kez tespit edildi
+
+=== PERFORMANS OZETI ===
+sure_sn=10.013365
+ilk_uretim=2635
+ara_uretim=31
+nihai_tuketim=2625
+ara_tuketim=31
+throughput_oge_sn=262.149649
+bekleme_sayisi=6845
+ortalama_bekleme_ms=2.848178
+toplam_bloke_ms=19465.017977
+deadlock_sayisi=4
+deadlock_sikligi_sn=0.399466
+cpu_yuzde=1.406951
+thread=P1 bloke_ms=1284.799400 bekleme_sayisi=866
+thread=P2 bloke_ms=1264.445099 bekleme_sayisi=868
+thread=P3 bloke_ms=5383.508912 bekleme_sayisi=460
+thread=P4 bloke_ms=5560.541903 bekleme_sayisi=442
+thread=C1 bloke_ms=1192.369992 bekleme_sayisi=875
+thread=C2 bloke_ms=1185.996693 bekleme_sayisi=875
+thread=C3 bloke_ms=1200.722193 bekleme_sayisi=791
+thread=C4 bloke_ms=1200.718193 bekleme_sayisi=793
+thread=C5 bloke_ms=1191.915592 bekleme_sayisi=875
+tamponda_kalan=10
+yarim_aktarim=0
+oge_korunumu=TUTARLI
+=============================================

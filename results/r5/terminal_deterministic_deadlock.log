@@ -1,0 +1,10 @@
+mkdir -p build
+gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -O2 -pthread tests/test_deadlock.c src/buffer.c src/deadlock.c src/deadlock_monitor.c src/common/utils.c -o build/test_deadlock
+timeout 15s ./build/test_deadlock
+HATA: Deadlock izleyicisi durum taramasinda hata aldi
+PASS: WFG ve Hakan DFS dongu tespit birim testleri
+PASS: izleyici mukerrer engelleme ve hata raporlama testleri
+Deterministik deadlock senaryosu: tespit=1 (zaman_asimi: C3=0, C4=1)
+Dongusuz zaman asimi senaryosu: tespit=0 (C3 zaman_asimi=1)
+PASS: deterministik canli deadlock ve zaman asimi ayirimi testleri
+DEADLOCK_TESTS_PASS

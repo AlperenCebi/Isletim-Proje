@@ -190,6 +190,9 @@ static const char *baglanti_oku(char *satir, Ayarlar *a)
 
             if (yeni.cikis_tampon == TAMPON_YOK)
                 return "Tuketicinin cikis tamponu tanimlanmamis.";
+
+            if (yeni.cikis_tampon == yeni.giris_tampon)
+                return "Tuketicinin giris ve cikis tamponu ayni olamaz.";
         }
     }
     else

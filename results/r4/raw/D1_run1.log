@@ -1,0 +1,46 @@
+
+--- CONFIG BILGILERI ---
+Calisma suresi: 60 saniye
+Deadlock modu: Pasif
+
+Tamponlar (1):
+A: kapasite=6
+
+Threadler (4):
+P1 | Uretici | Giris: - | Cikis: A | Sure: 10 ms
+P2 | Uretici | Giris: - | Cikis: A | Sure: 10 ms
+C1 | Tuketici | Giris: A | Cikis: - | Sure: 10 ms
+C2 | Tuketici | Giris: A | Cikis: - | Sure: 10 ms
+Sistem baslatiliyor: 1 tampon, 4 thread, 60 sn
+
+================ SONUC OZETI ================
+ID   Tur         Uretti   Tuketti Ort.bekl(ms)    Bloke(ms) ZamanAsimi
+P1   uretici       5957         0        0.003        3.728          0
+P2   uretici       5957         0        0.003        3.822          0
+C1   tuketici         0      5957        0.004       18.723          0
+C2   tuketici         0      5957        0.005       23.886          0
+---------------------------------------------
+Kilitlenme (zaman asimi)  : 0 kez, 0.00 kez/dakika
+Kilitlenme (izleyici WFG) : 0 kez tespit edildi
+
+=== PERFORMANS OZETI ===
+sure_sn=60.066089
+ilk_uretim=11914
+ara_uretim=0
+nihai_tuketim=11914
+ara_tuketim=0
+throughput_oge_sn=198.348191
+bekleme_sayisi=23828
+ortalama_bekleme_ms=0.003350
+toplam_bloke_ms=50.158101
+deadlock_sayisi=0
+deadlock_sikligi_sn=0.000000
+cpu_yuzde=0.631918
+thread=P1 bloke_ms=3.727500 bekleme_sayisi=5957
+thread=P2 bloke_ms=3.821600 bekleme_sayisi=5957
+thread=C1 bloke_ms=18.723200 bekleme_sayisi=5957
+thread=C2 bloke_ms=23.885801 bekleme_sayisi=5957
+tamponda_kalan=0
+yarim_aktarim=0
+oge_korunumu=TUTARLI
+=============================================

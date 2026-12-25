@@ -1,0 +1,71 @@
+
+--- CONFIG BILGILERI ---
+Calisma suresi: 60 saniye
+Deadlock modu: Pasif
+
+Tamponlar (2):
+A: kapasite=5
+B: kapasite=5
+
+Threadler (12):
+P1 | Uretici | Giris: - | Cikis: A | Sure: 100 ms
+P2 | Uretici | Giris: - | Cikis: A | Sure: 100 ms
+C1 | Tuketici | Giris: A | Cikis: B | Sure: 10 ms
+C2 | Tuketici | Giris: A | Cikis: B | Sure: 10 ms
+C3 | Tuketici | Giris: B | Cikis: A | Sure: 10 ms
+C4 | Tuketici | Giris: B | Cikis: A | Sure: 10 ms
+C5 | Tuketici | Giris: B | Cikis: A | Sure: 10 ms
+C6 | Tuketici | Giris: B | Cikis: A | Sure: 10 ms
+C7 | Tuketici | Giris: B | Cikis: A | Sure: 10 ms
+C8 | Tuketici | Giris: B | Cikis: A | Sure: 10 ms
+C9 | Tuketici | Giris: A | Cikis: - | Sure: 10 ms
+C10 | Tuketici | Giris: A | Cikis: - | Sure: 10 ms
+Sistem baslatiliyor: 2 tampon, 12 thread, 60 sn
+
+================ SONUC OZETI ================
+ID   Tur         Uretti   Tuketti Ort.bekl(ms)    Bloke(ms) ZamanAsimi
+P1   uretici        600         0        0.021        4.345          0
+P2   uretici        600         0        0.021        4.667          0
+C1   tuketici       597       597       45.214    54024.181          0
+C2   tuketici       594       594       45.467    54053.410          0
+C3   tuketici       199       199      145.468    58039.654          0
+C4   tuketici       199       199      145.468    58039.676          0
+C5   tuketici       199       199      145.469    58040.201          0
+C6   tuketici       198       198      146.227    58050.086          0
+C7   tuketici       198       198      146.227    58049.604          0
+C8   tuketici       198       198      146.227    58049.971          0
+C9   tuketici         0       600       89.852    54000.917          0
+C10  tuketici         0       600       89.851    54000.462          0
+---------------------------------------------
+Kilitlenme (zaman asimi)  : 0 kez, 0.00 kez/dakika
+Kilitlenme (izleyici WFG) : 0 kez tespit edildi
+
+=== PERFORMANS OZETI ===
+sure_sn=60.062158
+ilk_uretim=1200
+ara_uretim=2382
+nihai_tuketim=1200
+ara_tuketim=2382
+throughput_oge_sn=19.979302
+bekleme_sayisi=7174
+ortalama_bekleme_ms=78.672993
+toplam_bloke_ms=564357.172615
+deadlock_sayisi=0
+deadlock_sikligi_sn=0.000000
+cpu_yuzde=0.400392
+thread=P1 bloke_ms=4.344500 bekleme_sayisi=600
+thread=P2 bloke_ms=4.666600 bekleme_sayisi=600
+thread=C1 bloke_ms=54024.180649 bekleme_sayisi=1195
+thread=C2 bloke_ms=54053.409548 bekleme_sayisi=1189
+thread=C3 bloke_ms=58039.654240 bekleme_sayisi=399
+thread=C4 bloke_ms=58039.676241 bekleme_sayisi=399
+thread=C5 bloke_ms=58040.200935 bekleme_sayisi=399
+thread=C6 bloke_ms=58050.086035 bekleme_sayisi=397
+thread=C7 bloke_ms=58049.604333 bekleme_sayisi=397
+thread=C8 bloke_ms=58049.970537 bekleme_sayisi=397
+thread=C9 bloke_ms=54000.917248 bekleme_sayisi=601
+thread=C10 bloke_ms=54000.461749 bekleme_sayisi=601
+tamponda_kalan=0
+yarim_aktarim=0
+oge_korunumu=TUTARLI
+=============================================

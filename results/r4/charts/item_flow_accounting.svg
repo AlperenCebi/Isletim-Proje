@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="460" viewBox="0 0 820 460">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<style>text { font-family: "DejaVu Sans", Arial, sans-serif; fill: #1F2937; }.title { font-size: 18px; font-weight: bold; }.sub { font-size: 12px; fill: #4B5563; }.axis { font-size: 11px; fill: #374151; }.val { font-size: 11px; font-weight: bold; fill: #111827; }.grid { stroke: #E5E7EB; stroke-width: 1; }.axline { stroke: #6B7280; stroke-width: 1.5; }</style>
+<text x="410.0" y="30" text-anchor="middle" class="title">R4 Oge Akisi: Ilk Uretim, Nihai Tuketim ve Ara Aktarim</text>
+<text x="410.0" y="50" text-anchor="middle" class="sub">60 sn x 3 tekrar ortalamasi (D5 dongulu ara aktarım verimi sisirmez)</text>
+<rect x="85" y="62" width="12" height="12" rx="2" fill="#059669"/>
+<text x="103" y="72" class="axis">Ilk Uretim</text>
+<rect x="275" y="62" width="12" height="12" rx="2" fill="#2563EB"/>
+<text x="293" y="72" class="axis">Nihai Tuketim</text>
+<rect x="465" y="62" width="12" height="12" rx="2" fill="#D97706"/>
+<text x="483" y="72" class="axis">Ara Uretim (Aktarim)</text>
+<line x1="85" y1="390.0" x2="785" y2="390.0" class="grid"/>
+<text x="75" y="394.0" text-anchor="end" class="axis">0</text>
+<line x1="85" y1="330.0" x2="785" y2="330.0" class="grid"/>
+<text x="75" y="334.0" text-anchor="end" class="axis">16000</text>
+<line x1="85" y1="270.0" x2="785" y2="270.0" class="grid"/>
+<text x="75" y="274.0" text-anchor="end" class="axis">32000</text>
+<line x1="85" y1="210.0" x2="785" y2="210.0" class="grid"/>
+<text x="75" y="214.0" text-anchor="end" class="axis">48000</text>
+<line x1="85" y1="150.0" x2="785" y2="150.0" class="grid"/>
+<text x="75" y="154.0" text-anchor="end" class="axis">64000</text>
+<line x1="85" y1="90.0" x2="785" y2="90.0" class="grid"/>
+<text x="75" y="94.0" text-anchor="end" class="axis">80000</text>
+<line x1="85" y1="90" x2="85" y2="390" class="axline"/>
+<line x1="85" y1="390" x2="785" y2="390" class="axline"/>
+<text x="22" y="240.0" text-anchor="middle" class="axis" transform="rotate(-90 22 240.0)">Oge Sayisi (60 sn)</text>
+<rect x="104.6" y="345.3" width="30.6" height="44.7" rx="3" fill="#059669" opacity="0.9"/>
+<text x="119.9" y="340.3" text-anchor="middle" style="font-size:9px;font-weight:bold">11915</text>
+<rect x="138.2" y="345.3" width="30.6" height="44.7" rx="3" fill="#2563EB" opacity="0.9"/>
+<text x="153.5" y="340.3" text-anchor="middle" style="font-size:9px;font-weight:bold">11915</text>
+<rect x="171.8" y="390.0" width="30.6" height="0.0" rx="3" fill="#D97706" opacity="0.9"/>
+<text x="187.1" y="385.0" text-anchor="middle" style="font-size:9px;font-weight:bold">0</text>
+<text x="155.0" y="414" text-anchor="middle" class="axis" style="font-weight:bold">D1</text>
+<rect x="244.6" y="166.6" width="30.6" height="223.4" rx="3" fill="#059669" opacity="0.9"/>
+<text x="259.9" y="161.6" text-anchor="middle" style="font-size:9px;font-weight:bold">59560</text>
+<rect x="278.2" y="166.6" width="30.6" height="223.4" rx="3" fill="#2563EB" opacity="0.9"/>
+<text x="293.5" y="161.6" text-anchor="middle" style="font-size:9px;font-weight:bold">59560</text>
+<rect x="311.8" y="390.0" width="30.6" height="0.0" rx="3" fill="#D97706" opacity="0.9"/>
+<text x="327.1" y="385.0" text-anchor="middle" style="font-size:9px;font-weight:bold">0</text>
+<text x="295.0" y="414" text-anchor="middle" class="axis" style="font-weight:bold">D2</text>
+<rect x="384.6" y="323.2" width="30.6" height="66.8" rx="3" fill="#059669" opacity="0.9"/>
+<text x="399.9" y="318.2" text-anchor="middle" style="font-size:9px;font-weight:bold">17820</text>
+<rect x="418.2" y="323.2" width="30.6" height="66.8" rx="3" fill="#2563EB" opacity="0.9"/>
+<text x="433.5" y="318.2" text-anchor="middle" style="font-size:9px;font-weight:bold">17810</text>
+<rect x="451.8" y="389.5" width="30.6" height="0.5" rx="3" fill="#D97706" opacity="0.9"/>
+<text x="467.1" y="384.5" text-anchor="middle" style="font-size:9px;font-weight:bold">139</text>
+<text x="435.0" y="414" text-anchor="middle" class="axis" style="font-weight:bold">D3</text>
+<rect x="524.6" y="372.0" width="30.6" height="18.0" rx="3" fill="#059669" opacity="0.9"/>
+<text x="539.9" y="367.0" text-anchor="middle" style="font-size:9px;font-weight:bold">4796</text>
+<rect x="558.2" y="372.0" width="30.6" height="18.0" rx="3" fill="#2563EB" opacity="0.9"/>
+<text x="573.5" y="367.0" text-anchor="middle" style="font-size:9px;font-weight:bold">4796</text>
+<rect x="591.8" y="390.0" width="30.6" height="0.0" rx="3" fill="#D97706" opacity="0.9"/>
+<text x="607.1" y="385.0" text-anchor="middle" style="font-size:9px;font-weight:bold">0</text>
+<text x="575.0" y="414" text-anchor="middle" class="axis" style="font-weight:bold">D4</text>
+<rect x="664.6" y="385.5" width="30.6" height="4.5" rx="3" fill="#059669" opacity="0.9"/>
+<text x="679.9" y="380.5" text-anchor="middle" style="font-size:9px;font-weight:bold">1200</text>
+<rect x="698.2" y="385.5" width="30.6" height="4.5" rx="3" fill="#2563EB" opacity="0.9"/>
+<text x="713.5" y="380.5" text-anchor="middle" style="font-size:9px;font-weight:bold">1200</text>
+<rect x="731.8" y="381.1" width="30.6" height="8.9" rx="3" fill="#D97706" opacity="0.9"/>
+<text x="747.1" y="376.1" text-anchor="middle" style="font-size:9px;font-weight:bold">2361</text>
+<text x="715.0" y="414" text-anchor="middle" class="axis" style="font-weight:bold">D5</text>
+</svg>

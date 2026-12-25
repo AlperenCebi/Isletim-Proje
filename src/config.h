@@ -64,13 +64,12 @@ typedef struct {
 } Ayarlar;
 
 /*
- * Config dosyasını okur ve 'a' yapısını doldurur.  [Kişi 2 yazacak]
- * Başarılıysa 0, hata varsa -1 döner ve hatayı ekrana yazar
- * (örn. "Satir 5: bilinmeyen tampon 'C'").
+ * Config dosyasını okur ve 'a' yapısını doldurur (config.c).
+ * Başarılıysa 0, hata varsa -1 döner ve hatayı stderr'e yazar.
  */
 int config_oku(const char *dosya_adi, Ayarlar *a);
 
-/* Okunan ayarları ekrana düzgün biçimde yazar (kontrol amaçlı). [Kişi 2] */
+/* Okunan ayarları ekrana düzenli biçimde yazar. */
 void config_yazdir(const Ayarlar *a);
 
 #endif /* CONFIG_H */

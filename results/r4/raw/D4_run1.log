@@ -1,0 +1,76 @@
+
+--- CONFIG BILGILERI ---
+Calisma suresi: 60 saniye
+Deadlock modu: Pasif
+
+Tamponlar (1):
+A: kapasite=5
+
+Threadler (14):
+P1 | Uretici | Giris: - | Cikis: A | Sure: 50 ms
+P2 | Uretici | Giris: - | Cikis: A | Sure: 50 ms
+P3 | Uretici | Giris: - | Cikis: A | Sure: 50 ms
+P4 | Uretici | Giris: - | Cikis: A | Sure: 50 ms
+C1 | Tuketici | Giris: A | Cikis: - | Sure: 10 ms
+C2 | Tuketici | Giris: A | Cikis: - | Sure: 10 ms
+C3 | Tuketici | Giris: A | Cikis: - | Sure: 10 ms
+C4 | Tuketici | Giris: A | Cikis: - | Sure: 10 ms
+C5 | Tuketici | Giris: A | Cikis: - | Sure: 10 ms
+C6 | Tuketici | Giris: A | Cikis: - | Sure: 10 ms
+C7 | Tuketici | Giris: A | Cikis: - | Sure: 10 ms
+C8 | Tuketici | Giris: A | Cikis: - | Sure: 10 ms
+C9 | Tuketici | Giris: A | Cikis: - | Sure: 10 ms
+C10 | Tuketici | Giris: A | Cikis: - | Sure: 10 ms
+Sistem baslatiliyor: 1 tampon, 14 thread, 60 sn
+
+================ SONUC OZETI ================
+ID   Tur         Uretti   Tuketti Ort.bekl(ms)    Bloke(ms) ZamanAsimi
+P1   uretici       1199         0        0.018        4.477          0
+P2   uretici       1199         0        0.018        6.386          0
+P3   uretici       1199         0        0.017        4.830          0
+P4   uretici       1199         0        0.017        3.508          0
+C1   tuketici         0       479      115.040    55219.088          0
+C2   tuketici         0       481      114.524    55200.571          0
+C3   tuketici         0       479      115.039    55218.549          0
+C4   tuketici         0       480      114.781    55209.743          0
+C5   tuketici         0       478      115.301    55229.095          0
+C6   tuketici         0       480      114.780    55209.065          0
+C7   tuketici         0       480      114.781    55209.763          0
+C8   tuketici         0       480      114.782    55209.954          0
+C9   tuketici         0       480      114.780    55209.180          0
+C10  tuketici         0       479      115.039    55218.502          0
+---------------------------------------------
+Kilitlenme (zaman asimi)  : 0 kez, 0.00 kez/dakika
+Kilitlenme (izleyici WFG) : 0 kez tespit edildi
+
+=== PERFORMANS OZETI ===
+sure_sn=60.069907
+ilk_uretim=4796
+ara_uretim=0
+nihai_tuketim=4796
+ara_tuketim=0
+throughput_oge_sn=79.840310
+bekleme_sayisi=9602
+ortalama_bekleme_ms=57.510684
+toplam_bloke_ms=552152.710990
+deadlock_sayisi=0
+deadlock_sikligi_sn=0.000000
+cpu_yuzde=0.555792
+thread=P1 bloke_ms=4.477400 bekleme_sayisi=1199
+thread=P2 bloke_ms=6.385800 bekleme_sayisi=1199
+thread=P3 bloke_ms=4.830400 bekleme_sayisi=1199
+thread=P4 bloke_ms=3.507700 bekleme_sayisi=1199
+thread=C1 bloke_ms=55219.087989 bekleme_sayisi=480
+thread=C2 bloke_ms=55200.570590 bekleme_sayisi=482
+thread=C3 bloke_ms=55218.548884 bekleme_sayisi=480
+thread=C4 bloke_ms=55209.742994 bekleme_sayisi=481
+thread=C5 bloke_ms=55229.094589 bekleme_sayisi=479
+thread=C6 bloke_ms=55209.065191 bekleme_sayisi=481
+thread=C7 bloke_ms=55209.762990 bekleme_sayisi=481
+thread=C8 bloke_ms=55209.954188 bekleme_sayisi=481
+thread=C9 bloke_ms=55209.180289 bekleme_sayisi=481
+thread=C10 bloke_ms=55218.501986 bekleme_sayisi=480
+tamponda_kalan=0
+yarim_aktarim=0
+oge_korunumu=TUTARLI
+=============================================

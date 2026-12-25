@@ -1,32 +1,23 @@
-/*
- * utils.h
- * --------------------------------------------------------------
- * Ortak yardımcı fonksiyonlar: zaman ölçümü ve thread-safe loglama.
- *
- * NOT: Bu dosya Kişi 3'ün sorumluluğundadır. Buradaki sürüm, tampon
- * modülünü test edebilmek için yazılmış basit bir başlangıç sürümüdür.
- * Kişi 3 kendi sürümünü yazdıysa fonksiyon adlarını ona göre eşleyin.
- * --------------------------------------------------------------
- */
 #ifndef UTILS_H
 #define UTILS_H
 
-/* Program başlangıcından bu yana geçen süreyi milisaniye olarak döner. */
-double zaman_ms(void);
+#include <stdint.h>
+#include <stdio.h>
 
-/* Zaman sayacını sıfırlar; main() başında bir kez çağrılmalıdır. */
+/* Monotonik saat: duvar saatindeki değişikliklerden etkilenmez. */
+uint64_t zaman_ns(void);
+/* Kesinti durumunda kalan süre kadar beklemeye devam eder. */
+int bekle_ms(uint64_t ms);
+/* İş parçacıkları başlamadan önce çağrılır. Çıktı akışı çağırana aittir. */
+int log_baslat(FILE *cikti);
+/* Tek çağrı tek satırdır; kimlik ve biçimlendirilmiş mesaj satır sonu içermemelidir. */
+int log_yaz(const char *thread_id, const char *bicim, ...);
+/* Tüm iş parçacıkları toplandıktan sonra çağrılır. Akışı kapatmaz. */
+int log_bitir(void);
+
+/* Mevcut tampon ve thread modulleri icin uyumluluk. */
 void zaman_baslat(void);
-
-/* Verilen milisaniye kadar bekler (sleep() saniye aldığı için nanosleep kullanır). */
-void bekle_ms(int ms);
-
-/*
- * printf biçiminde log satırı yazar. Satırın başına zaman damgası eklenir.
- * Kendi mutex'iyle korunduğu için farklı thread'lerin satırları karışmaz.
- */
-void log_yaz(const char *bicim, ...);
-
-/* 0 verilirse loglar susturulur (uzun deneylerde ekranı boğmamak için). */
+double zaman_ms(void);
 void log_ayarla(int acik);
 
-#endif /* UTILS_H */
+#endif
