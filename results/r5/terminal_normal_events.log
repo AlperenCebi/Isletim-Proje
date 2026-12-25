@@ -1,0 +1,92 @@
+=== GERCEK TERMINAL CIKTISI: URETIM, TUKETIM, KILIT ALMA/BIRAKMA (ornek.txt, 1 sn) ===
+
+--- CONFIG BILGILERI ---
+Calisma suresi: 1 saniye
+Deadlock modu: Pasif
+
+Tamponlar (2):
+A: kapasite=22
+B: kapasite=12
+
+Threadler (6):
+P1 | Uretici | Giris: - | Cikis: A | Sure: 2 ms
+P2 | Uretici | Giris: - | Cikis: A | Sure: 3 ms
+P3 | Uretici | Giris: - | Cikis: B | Sure: 2 ms
+C1 | Tuketici | Giris: A | Cikis: - | Sure: 2 ms
+C2 | Tuketici | Giris: B | Cikis: - | Sure: 3 ms
+C3 | Tuketici | Giris: B | Cikis: A | Sure: 2 ms
+Sistem baslatiliyor: 2 tampon, 6 thread, 1 sn
+[0 ms] [P1] P1 baslatildi (uretici, A tamponuna her 2 ms'de bir)
+[0 ms] [P1] P1, A kilidini aldi
+[0 ms] [P1] P1, A tamponuna 1 ekledi (doluluk 1/22)
+[0 ms] [P1] P1, A kilidini birakti
+[0 ms] [P2] P2 baslatildi (uretici, A tamponuna her 3 ms'de bir)
+[0 ms] [P2] P2, A kilidini aldi
+[0 ms] [P2] P2, A tamponuna 1 ekledi (doluluk 2/22)
+[0 ms] [P2] P2, A kilidini birakti
+[0 ms] [P3] P3 baslatildi (uretici, B tamponuna her 2 ms'de bir)
+[0 ms] [P3] P3, B kilidini aldi
+[0 ms] [P3] P3, B tamponuna 1 ekledi (doluluk 1/12)
+[0 ms] [P3] P3, B kilidini birakti
+[0 ms] [C1] C1 baslatildi (tuketici, A tamponundan, 2 ms)
+[0 ms] [C1] C1, A kilidini aldi
+[0 ms] [C1] C1, A tamponundan 1 aldi (doluluk 1/22)
+[0 ms] [C1] C1, A kilidini birakti
+[0 ms] [C2] C2 baslatildi (tuketici, B tamponundan, 3 ms)
+[0 ms] [C2] C2, B kilidini aldi
+[0 ms] [C2] C2, B tamponundan 1 aldi (doluluk 0/12)
+[0 ms] [C2] C2, B kilidini birakti
+[0 ms] [C3] C3 baslatildi (tuketici, B -> A, 2 ms)
+[0 ms] [C3] C3, B kilidini aldi
+[0 ms] [C3] C3, B tamponu bos, bekliyor
+[2 ms] [P1] P1, A kilidini aldi
+[2 ms] [P1] P1, A tamponuna 2 ekledi (doluluk 2/22)
+[2 ms] [P1] P1, A kilidini birakti
+[2 ms] [P3] P3, B kilidini aldi
+[2 ms] [P3] P3, B tamponuna 2 ekledi (doluluk 1/12)
+[2 ms] [P3] P3, B kilidini birakti
+[2 ms] [C3] C3, B tamponundan 2 aldi (doluluk 0/12)
+[2 ms] [C3] C3, B kilidini birakti
+[2 ms] [C3] C3, A kilidini aldi
+[2 ms] [C3] C3, A tamponuna 4 ekledi (doluluk 3/22)
+[2 ms] [C3] C3, A kilidini birakti
+[2 ms] [C1] C1, A kilidini aldi
+[2 ms] [C1] C1, A tamponundan 1 aldi (doluluk 2/22)
+[2 ms] [C1] C1, A kilidini birakti
+[3 ms] [P2] P2, A kilidini aldi
+[3 ms] [P2] P2, A tamponuna 2 ekledi (doluluk 3/22)
+[3 ms] [P2] P2, A kilidini birakti
+[3 ms] [C2] C2, B kilidini aldi
+[3 ms] [C2] C2, B tamponu bos, bekliyor
+[4 ms] [P1] P1, A kilidini aldi
+... (ara satirlar kisaltildi) ...
+C1   tuketici         0       481        0.014        0.087          0
+C2   tuketici         0       302        0.250       74.903          0
+C3   tuketici       178       179        1.766      631.624          0
+---------------------------------------------
+Kilitlenme (zaman asimi)  : 0 kez, 0.00 kez/dakika
+Kilitlenme (izleyici WFG) : 0 kez tespit edildi
+
+=== PERFORMANS OZETI ===
+sure_sn=1.003443
+ilk_uretim=806
+ara_uretim=178
+nihai_tuketim=783
+ara_tuketim=179
+throughput_oge_sn=780.313129
+bekleme_sayisi=1948
+ortalama_bekleme_ms=0.986799
+toplam_bloke_ms=1911.221145
+deadlock_sayisi=0
+deadlock_sikligi_sn=0.000000
+cpu_yuzde=3.556245
+thread=P1 bloke_ms=584.725916 bekleme_sayisi=201
+thread=P2 bloke_ms=619.847815 bekleme_sayisi=125
+thread=P3 bloke_ms=0.033500 bekleme_sayisi=481
+thread=C1 bloke_ms=0.087300 bekleme_sayisi=481
+thread=C2 bloke_ms=74.903100 bekleme_sayisi=302
+thread=C3 bloke_ms=631.623514 bekleme_sayisi=358
+tamponda_kalan=22
+yarim_aktarim=1
+oge_korunumu=TUTARLI
+=============================================

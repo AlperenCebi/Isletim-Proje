@@ -1,0 +1,6 @@
+scenario=D1
+run=1
+config=configs/D1.cfg
+start_utc=2026-12-24T17:48:47Z
+end_utc=2026-12-24T17:49:48Z
+exit_code=0

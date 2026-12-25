@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="460" viewBox="0 0 820 460">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<style>text { font-family: "DejaVu Sans", Arial, sans-serif; fill: #1F2937; }.title { font-size: 18px; font-weight: bold; }.sub { font-size: 12px; fill: #4B5563; }.axis { font-size: 11px; fill: #374151; }.val { font-size: 11px; font-weight: bold; fill: #111827; }.grid { stroke: #E5E7EB; stroke-width: 1; }.axline { stroke: #6B7280; stroke-width: 1.5; }</style>
+<text x="410.0" y="30" text-anchor="middle" class="title">R4 Ortalama Bekleme ve Thread Basina Bloke Suresi</text>
+<text x="410.0" y="50" text-anchor="middle" class="sub">60 sn x 3 tekrar ortalamasi (ms ve sn olceginde karsilastirma)</text>
+<rect x="85" y="62" width="12" height="12" rx="2" fill="#2563EB"/>
+<text x="103" y="72" class="axis">Ort. Bekleme (ms)</text>
+<rect x="275" y="62" width="12" height="12" rx="2" fill="#DC2626"/>
+<text x="293" y="72" class="axis">Thread Ort. Bloke (sn x 10)</text>
+<line x1="85" y1="390.0" x2="785" y2="390.0" class="grid"/>
+<text x="75" y="394.0" text-anchor="end" class="axis">0</text>
+<line x1="85" y1="330.0" x2="785" y2="330.0" class="grid"/>
+<text x="75" y="334.0" text-anchor="end" class="axis">120</text>
+<line x1="85" y1="270.0" x2="785" y2="270.0" class="grid"/>
+<text x="75" y="274.0" text-anchor="end" class="axis">240</text>
+<line x1="85" y1="210.0" x2="785" y2="210.0" class="grid"/>
+<text x="75" y="214.0" text-anchor="end" class="axis">360</text>
+<line x1="85" y1="150.0" x2="785" y2="150.0" class="grid"/>
+<text x="75" y="154.0" text-anchor="end" class="axis">480</text>
+<line x1="85" y1="90.0" x2="785" y2="90.0" class="grid"/>
+<text x="75" y="94.0" text-anchor="end" class="axis">600</text>
+<line x1="85" y1="90" x2="85" y2="390" class="axline"/>
+<line x1="85" y1="390" x2="785" y2="390" class="axline"/>
+<text x="22" y="240.0" text-anchor="middle" class="axis" transform="rotate(-90 22 240.0)">Sure (ms / thread-ort sn x 10)</text>
+<rect x="104.6" y="390.0" width="47.4" height="0.0" rx="3" fill="#2563EB" opacity="0.9"/>
+<text x="128.3" y="385.0" text-anchor="middle" style="font-size:9px;font-weight:bold">0.0</text>
+<rect x="155.0" y="389.9" width="47.4" height="0.1" rx="3" fill="#DC2626" opacity="0.9"/>
+<text x="178.7" y="384.9" text-anchor="middle" style="font-size:9px;font-weight:bold">0.1</text>
+<text x="155.0" y="414" text-anchor="middle" class="axis" style="font-weight:bold">D1</text>
+<rect x="244.6" y="390.0" width="47.4" height="0.0" rx="3" fill="#2563EB" opacity="0.9"/>
+<text x="268.3" y="385.0" text-anchor="middle" style="font-size:9px;font-weight:bold">0.0</text>
+<rect x="295.0" y="389.8" width="47.4" height="0.2" rx="3" fill="#DC2626" opacity="0.9"/>
+<text x="318.7" y="384.8" text-anchor="middle" style="font-size:9px;font-weight:bold">0.3</text>
+<text x="295.0" y="414" text-anchor="middle" class="axis" style="font-weight:bold">D2</text>
+<rect x="384.6" y="389.3" width="47.4" height="0.7" rx="3" fill="#2563EB" opacity="0.9"/>
+<text x="408.3" y="384.3" text-anchor="middle" style="font-size:9px;font-weight:bold">1.3</text>
+<rect x="435.0" y="355.8" width="47.4" height="34.2" rx="3" fill="#DC2626" opacity="0.9"/>
+<text x="458.7" y="350.8" text-anchor="middle" style="font-size:9px;font-weight:bold">68.5</text>
+<text x="435.0" y="414" text-anchor="middle" class="axis" style="font-weight:bold">D3</text>
+<rect x="524.6" y="361.2" width="47.4" height="28.8" rx="3" fill="#2563EB" opacity="0.9"/>
+<text x="548.3" y="356.2" text-anchor="middle" style="font-size:9px;font-weight:bold">57.5</text>
+<rect x="575.0" y="192.8" width="47.4" height="197.2" rx="3" fill="#DC2626" opacity="0.9"/>
+<text x="598.7" y="187.8" text-anchor="middle" style="font-size:9px;font-weight:bold">394.4</text>
+<text x="575.0" y="414" text-anchor="middle" class="axis" style="font-weight:bold">D4</text>
+<rect x="664.6" y="350.4" width="47.4" height="39.6" rx="3" fill="#2563EB" opacity="0.9"/>
+<text x="688.3" y="345.4" text-anchor="middle" style="font-size:9px;font-weight:bold">79.2</text>
+<rect x="715.0" y="154.8" width="47.4" height="235.2" rx="3" fill="#DC2626" opacity="0.9"/>
+<text x="738.7" y="149.8" text-anchor="middle" style="font-size:9px;font-weight:bold">470.5</text>
+<text x="715.0" y="414" text-anchor="middle" class="axis" style="font-weight:bold">D5</text>
+</svg>

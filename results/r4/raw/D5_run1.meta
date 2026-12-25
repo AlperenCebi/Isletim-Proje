@@ -1,0 +1,6 @@
+scenario=D5
+run=1
+config=configs/D5.cfg
+start_utc=2026-12-24T18:00:50Z
+end_utc=2026-12-24T18:01:50Z
+exit_code=0

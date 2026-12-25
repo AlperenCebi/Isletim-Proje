@@ -1,0 +1,6 @@
+scenario=D3
+run=1
+config=configs/D3.cfg
+start_utc=2026-12-24T17:54:49Z
+end_utc=2026-12-24T17:55:49Z
+exit_code=0
