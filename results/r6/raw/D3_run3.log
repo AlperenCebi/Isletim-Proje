@@ -1,0 +1,67 @@
+
+--- CONFIG BILGILERI ---
+Calisma suresi: 60 saniye
+Deadlock modu: Aktif
+
+Tamponlar (2):
+A: kapasite=5
+B: kapasite=5
+
+Threadler (9):
+P1 | Uretici | Giris: - | Cikis: A | Sure: 10 ms
+P2 | Uretici | Giris: - | Cikis: A | Sure: 10 ms
+P3 | Uretici | Giris: - | Cikis: B | Sure: 10 ms
+P4 | Uretici | Giris: - | Cikis: B | Sure: 10 ms
+C1 | Tuketici | Giris: A | Cikis: - | Sure: 10 ms
+C2 | Tuketici | Giris: B | Cikis: - | Sure: 10 ms
+C3 | Tuketici | Giris: A | Cikis: B | Sure: 10 ms
+C4 | Tuketici | Giris: B | Cikis: A | Sure: 10 ms
+C5 | Tuketici | Giris: A | Cikis: - | Sure: 10 ms
+Sistem baslatiliyor: 2 tampon, 9 thread, 60 sn, kilitlenme modu ACIK
+
+================ SONUC OZETI ================
+ID   Tur         Uretti   Tuketti Ort.bekl(ms)    Bloke(ms) ZamanAsimi
+P1   uretici       5829         0        0.214     1243.870          0
+P2   uretici       5825         0        0.221     1286.208          0
+P3   uretici       2975         0       10.099    30041.774          0
+P4   uretici       3048         0        9.612    29302.559          0
+C1   tuketici         0      5889        0.104      598.182          0
+C2   tuketici         0      5886        0.115      594.545          0
+C3   tuketici        15        15        0.113      600.480          2
+C4   tuketici       147       147        0.113      600.590          1
+C5   tuketici         0      5892        0.102      586.640          0
+---------------------------------------------
+Kilitlenme (zaman asimi)  : 3 kez, 3.00 kez/dakika
+Kilitlenme (izleyici WFG) : 2 kez tespit edildi
+
+=== PERFORMANS OZETI ===
+sure_sn=60.066864
+ilk_uretim=17677
+ara_uretim=162
+nihai_tuketim=17667
+ara_tuketim=162
+throughput_oge_sn=294.122230
+bekleme_sayisi=46024
+ortalama_bekleme_ms=1.412166
+toplam_bloke_ms=64854.848369
+deadlock_sayisi=2
+deadlock_sikligi_sn=0.033296
+cpu_yuzde=1.339267
+thread=P1 bloke_ms=1243.870288 bekleme_sayisi=5829
+thread=P2 bloke_ms=1286.208091 bekleme_sayisi=5825
+thread=P3 bloke_ms=30041.773740 bekleme_sayisi=2975
+thread=P4 bloke_ms=29302.559260 bekleme_sayisi=3049
+thread=C1 bloke_ms=598.182098 bekleme_sayisi=5889
+thread=C2 bloke_ms=594.545198 bekleme_sayisi=5886
+thread=C3 bloke_ms=600.479898 bekleme_sayisi=5333
+thread=C4 bloke_ms=600.589798 bekleme_sayisi=5346
+thread=C5 bloke_ms=586.639998 bekleme_sayisi=5892
+tamponda_kalan=10
+yarim_aktarim=0
+mutex_bekleme_ms=4802.107984
+kosul_bekleme_ms=60052.740385
+hesaplama_uyku_ms=464355.893491
+bloke_olay_sayisi=5886
+cekisme_olay_sayisi=143
+oge_korunumu=TUTARLI
+=============================================

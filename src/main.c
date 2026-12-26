@@ -46,6 +46,8 @@ __attribute__((weak)) int deadlock_hazirla(const Ayarlar *a) { (void)a; return 0
 __attribute__((weak)) void kilitlenme_izleyici_baslat(void) {}
 __attribute__((weak)) void kilitlenme_izleyici_durdur(void) {}
 __attribute__((weak)) long tespit_edilen_kilitlenme_sayisi(void) { return -1; }
+__attribute__((weak)) long tespit_edilen_bloke_olay_sayisi(void) { return -1; }
+__attribute__((weak)) long tespit_edilen_cekisme_olay_sayisi(void) { return -1; }
 
 /* Ctrl+C / SIGTERM gelince 1 olur; ana döngü bunu görüp kapanışa geçer. */
 static volatile sig_atomic_t durdurma_istegi = 0;
@@ -122,12 +124,18 @@ static int ozet_yazdir(const Ayarlar *a, const ThreadBaglam *baglam,
     long toplam_zaman_asimi = 0;
     uint64_t tamponda_kalan = 0;
     uint64_t yarim_aktarim = 0;
+    uint64_t toplam_mutex_ns = 0;
+    uint64_t toplam_kosul_ns = 0;
+    uint64_t toplam_uyku_ns = 0;
     int hata = 0;
     int i;
 
     for (i = 0; i < a->thread_sayisi; i++) {
         metrikler[i] = baglam[i].metrik;
         toplam_zaman_asimi += baglam[i].ist.kilitlenme_sayisi;
+        toplam_mutex_ns += baglam[i].ist.mutex_bekleme_ns;
+        toplam_kosul_ns += baglam[i].ist.kosul_bekleme_ns;
+        toplam_uyku_ns += baglam[i].ist.hesaplama_uyku_ns;
     }
     for (i = 0; i < a->tampon_sayisi; i++) {
         if (tamponlar[i].sayi < 0) {
@@ -204,8 +212,15 @@ static int ozet_yazdir(const Ayarlar *a, const ThreadBaglam *baglam,
     }
 
     printf("tamponda_kalan=%" PRIu64 "\nyarim_aktarim=%" PRIu64
+           "\nmutex_bekleme_ms=%.6f\nkosul_bekleme_ms=%.6f\nhesaplama_uyku_ms=%.6f"
+           "\nbloke_olay_sayisi=%ld\ncekisme_olay_sayisi=%ld"
            "\noge_korunumu=%s\n",
            tamponda_kalan, yarim_aktarim,
+           (double)toplam_mutex_ns / 1e6,
+           (double)toplam_kosul_ns / 1e6,
+           (double)toplam_uyku_ns / 1e6,
+           tespit_edilen_bloke_olay_sayisi(),
+           tespit_edilen_cekisme_olay_sayisi(),
            korunum_tutarli ? "TUTARLI" : "HATA");
     printf("=============================================\n");
 

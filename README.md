@@ -39,10 +39,14 @@ Bu proje, POSIX Threads (`pthread`) kullanarak sınırlı tampon (bounded buffer
 ├── tests/
 │   ├── test_kisi3.c            # Zamanlayıcı, thread-safe log ve metrik birim testleri
 │   ├── test_config_neg.c       # D1–D5 doğrulama ve 16 negatif config testi
-│   └── test_deadlock.c         # WFG/DFS birim, mükerrer engelleme ve deterministik deadlock testleri
+│   ├── test_deadlock.c         # WFG/DFS birim, mükerrer engelleme ve deterministik deadlock testleri
+│   └── test_r6_metrics_analysis.c # R6: bloke thread, kaynak çekişmesi ve gerçek bloke süresi testleri
 ├── docs/
-│   └── AKADEMIK_RAPOR.md       # Nihai akademik rapor içeriği
-└── results/r4/                 # 15 deneyin ham çıktıları, CSV özetleri, SHA-256 manifesti ve SVG grafikleri
+│   └── REPORT.pdf              # Nihai akademik proje raporu (9 sayfa)
+└── results/
+    ├── r4/                     # R4 deney kayıtları (korunan önceki sürüm kanıtları)
+    ├── r5/                     # R5 gerçek terminal olay kayıtları ve binary eşitlik kanıtı
+    └── r6/                     # R6 nihai 15 deneyin ham çıktıları, CSV, manifest, betik ve grafikler
 ```
 
 ---
@@ -98,14 +102,25 @@ Satır içi `//` yorumları desteklenir. Desteklenen tanımlamalar:
 | **D4** | `A[5]` | `4P` (50 ms), `10C` (10 ms) | 60 sn | Yavaş üretici / tüketici açlığı |
 | **D5** | `A[5]`, `B[5]` | `2P` (100 ms), `8` döngülü ara aktarım (`A↔B`), `2` son tüketici (10 ms) | 60 sn | Döngülü ara aktarım ve yoğun açlık |
 
-R4 kapsamında her senaryo sıralı olarak 3 kez (toplam 15 × 60 sn) çalıştırılmış; ham çıktılar, CSV tabloları, SHA-256 manifesti ve SVG grafikleri `results/r4/` dizininde saklanmıştır.
+R6 kapsamında her senaryo sıralı olarak 3 kez (toplam 15 × 60 sn) çalıştırılmış; ham çıktılar, CSV tabloları, R4–R6 karşılaştırması, tekrarlanabilir çalıştırma betiği (`run_r6_experiments.sh`), SHA-256 manifesti ve SVG grafikleri `results/r6/` dizininde saklanmıştır (önceki R4 kanıtları `results/r4/` altında değiştirilmeden korunmaktadır).
 
 ---
 
-## 6. Test ve Doğrulama Komutları
+## 6. Metrik ve Analiz Tanımları
+
+Kod, `README.md` ve `docs/REPORT.pdf` aynı metrik tanımlarını kullanır:
+- **Throughput (öğe/sn):** Yalnızca sistemden çıkışı tamamlanan `nihai_tuketim / sure_sn` (ara aktarımlar dahil edilmez).
+- **Ortalama Bekleme Süresi (`ortalama_bekleme_ms`):** Pay = tüm tampon işlemlerinde geçen toplam süre (`bekleme_ns`: kilit bekleme + koşul bekleme + tampon erişimi), Payda = toplam tampon işlemi sayısı (`bekleme_sayisi`; başarılı, zaman aşımı ve kapanışta kesilen işlemler dahil; hesaplama/simülasyon uykusu hariç).
+- **Gerçek Bloke Süresi (`bloke_ns` / `toplam_bloke_ms`):** Yalnızca `mutex_bekleme_ns + kosul_bekleme_ns` toplamı (kritik bölge ve hesaplama uykusu hariç, çift sayım yok).
+- **Anlık Durum Analizi (`deadlock_analiz_et`):** Tutarlı anlık görüntü üzerinden üç durum ayrı ayrı tespit edilir: (A) bloke olmuş thread'ler (`KILIT_BEKLIYOR` / `KOSUL_BEKLIYOR` + süre), (B) kaynak çekişmesi (sahip + bekleyen thread'ler) ve (C) WFG/DFS gerçek deadlock döngüleri.
+
+---
+
+## 7. Test ve Doğrulama Komutları
 
 ```bash
-make test           # Strict GCC build + 5 test grubu (buffer, threads, kisi3, config_neg, deadlock)
+make test           # Strict GCC build + 6 test grubu (buffer, threads, kisi3, config_neg, deadlock, r6)
+make test-r6        # R6 kontrollü bloke thread, kaynak çekişmesi ve gerçek bloke süresi testleri (10 senaryo)
 make smoke          # D1-D5 kısa (2 sn) sessiz mod duman testleri
 make test-asan      # AddressSanitizer + UndefinedBehaviorSanitizer
 make test-tsan      # ThreadSanitizer (veri yarışı denetimi)
@@ -115,7 +130,7 @@ make test-helgrind  # Valgrind Helgrind (kilit sırası ve eşzamanlılık denet
 
 ---
 
-## 7. Ekip ve Modül Katkıları
+## 8. Ekip ve Modül Katkıları
 
 - **Alaa Othman (`person1-synchronization`):** Sınırlı tampon (`buffer.c/h`), üretici/tüketici iş parçacıkları (`producer.c`, `consumer.c`, `thread_ortak.h`), ana program (`main.c`) ve `test/test_buffer.c`, `test/test_threads.c`.
 - **Ahmet Hakan Çoban (`person2-deadlock`):** Config ayrıştırıcısı ve doğrulama (`config.c`), kaynak takip tablosu, WFG oluşturma ve DFS döngü tespiti (`deadlock.c/h`).

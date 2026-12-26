@@ -32,6 +32,13 @@ typedef struct {
 void metrics_init(thread_metrics_t *m, const char *thread_id);
 /* begin/end: monotonik ns. Aynı bekleme aralığı iki kez işlenmemelidir. */
 int metrics_bekleme(thread_metrics_t *m, uint64_t begin, uint64_t end, bool bloke);
+/*
+ * Tek bir tampon işleminin toplam süresini (islem_ns) ve içindeki gerçek
+ * bloke süresini (bloke_ns = mutex_bekleme_ns + kosul_bekleme_ns) ayrı ayrı kaydeder.
+ * Ortalama bekleme payı = bekleme_ns (tüm tampon işlem süreleri toplamı),
+ * paydası = bekleme_sayisi (tampon işlem sayısı), bloke_ns <= bekleme_ns garantilidir.
+ */
+int metrics_islem_bekleme(thread_metrics_t *m, uint64_t islem_ns, uint64_t bloke_ns);
 /* CPU zamanı tüm süreç içindir; 100% bir mantıksal CPU'nun tam kullanımıdır. */
 int metrics_cpu_ns(uint64_t *sonuc);
 /* Deadlock sayısı deduplikasyonu izleme modülünün sorumluluğundadır. */

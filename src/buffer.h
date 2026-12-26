@@ -20,6 +20,7 @@
 #define BUFFER_H
 
 #include <pthread.h>
+#include <stdint.h>
 
 #define TAMPON_AD_UZUNLUK 16
 
@@ -109,5 +110,18 @@ void tampon_kapat(Tampon *t);
  */
 int tampon_aktar(Tampon *giris, Tampon *cikis, const char *thread_adi,
                  int zaman_asimi_ms, int *deger, double *bloke_ms);
+
+/* Tek bir tampon işleminde ayrıştırılmış bekleme ölçümleri (ns). */
+typedef struct {
+    uint64_t mutex_bekleme_ns;   /* Mutex edinmek için bloke olunan süre (ns)    */
+    uint64_t kosul_bekleme_ns;   /* Koşul değişkeninde bloke olunan süre (ns)    */
+    uint64_t toplam_bloke_ns;    /* mutex_bekleme_ns + kosul_bekleme_ns (net)    */
+} TamponOlcum;
+
+/* Ayrıntılı nanosaniye ölçümü döndüren tampon işlem arayüzleri. */
+int tampon_ekle_olcumlu(Tampon *t, const char *thread_adi, int deger, TamponOlcum *olcum);
+int tampon_cikar_olcumlu(Tampon *t, const char *thread_adi, int *deger, TamponOlcum *olcum);
+int tampon_aktar_olcumlu(Tampon *giris, Tampon *cikis, const char *thread_adi,
+                         int zaman_asimi_ms, int *deger, TamponOlcum *olcum);
 
 #endif /* BUFFER_H */

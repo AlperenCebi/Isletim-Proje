@@ -1,0 +1,6 @@
+scenario=D4
+run=1
+config=configs/D4.cfg
+start_utc=2026-12-26T07:31:12Z
+end_utc=2026-12-26T07:32:12Z
+exit_code=0

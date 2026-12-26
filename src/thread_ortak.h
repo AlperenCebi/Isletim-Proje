@@ -27,11 +27,13 @@
 typedef struct {
     long uretilen;              /* Tampona eklediği eleman sayısı                  */
     long tuketilen;             /* Tampondan aldığı eleman sayısı                  */
-    double toplam_bekleme_ms;   /* Tampon işlemlerinde geçen toplam süre
-                                   (kilit için sıra bekleme + bloke kalma)         */
-    long bekleme_sayisi;        /* Kaç tampon işlemi ölçüldü (ortalama için)       */
-    double toplam_bloke_ms;     /* Tampon dolu/boş olduğu için uyuduğu süre        */
+    double toplam_bekleme_ms;   /* Tampon işlemlerinde geçen toplam süre           */
+    long bekleme_sayisi;        /* Kaç tampon işlemi ölçüldü (ortalama paydası)    */
+    double toplam_bloke_ms;     /* Gerçek bloke süresi (mutex + koşul, ms)         */
     long kilitlenme_sayisi;     /* Kilitlenme modunda zaman aşımına uğrama sayısı  */
+    uint64_t mutex_bekleme_ns;  /* Yalnızca mutex edinme beklemeleri toplamı (ns)  */
+    uint64_t kosul_bekleme_ns;  /* Yalnızca koşul değişkeni beklemeleri (ns)       */
+    uint64_t hesaplama_uyku_ns; /* Simülasyon/hesaplama uykusu süresi (ns)         */
 } ThreadIstatistik;
 
 /* Thread'e başlangıçta verilen bilgiler */
