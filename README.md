@@ -2,6 +2,8 @@
 
 Bu proje, POSIX Threads (`pthread`) kullanarak sınırlı tampon (bounded buffer) tabanlı çok iş parçacıklı üretici–tüketici sistemini, bekleme grafiği (Wait-For Graph — WFG) ve DFS tabanlı gerçek zamanlı kilitlenme tespitini ve kapsamlı performans ölçümünü gerçekleştiren C11 uygulamasıdır.
 
+**GitHub deposu:** [https://github.com/AlperenCebi/Isletim-Proje](https://github.com/AlperenCebi/Isletim-Proje)
+
 ---
 
 ## 1. Gereksinimler ve Kurulum
