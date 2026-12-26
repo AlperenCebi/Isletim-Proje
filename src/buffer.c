@@ -170,27 +170,26 @@ void tampon_yok_et(Tampon *t)
     t->veri = NULL;
 }
 
-int tampon_ekle(Tampon *t, const char *thread_adi, int deger, double *bloke_ms)
+int tampon_ekle_olcumlu(Tampon *t, const char *thread_adi, int deger, TamponOlcum *olcum)
 {
-    uint64_t toplam_bloke_ns = 0;
+    uint64_t mutex_ns = 0;
+    uint64_t kosul_ns = 0;
     uint64_t bekleme_basi_ns;
     int bekledi = 0;
 
-    if (bloke_ms != NULL) {
-        *bloke_ms = 0.0;
+    if (olcum != NULL) {
+        memset(olcum, 0, sizeof(*olcum));
     }
     if (t == NULL || thread_adi == NULL) {
         return TAMPON_HATA;
     }
 
-    toplam_bloke_ns += kilidi_al(t, thread_adi);
+    mutex_ns += kilidi_al(t, thread_adi);
 
     /*
      * Tampon doluysa yer açılana kadar bekle.
-     * ÖNEMLİ: "if" değil "while" kullanılır. Uyanan thread tekrar kilidi
-     * alana kadar başka bir üretici boşalan yeri doldurmuş olabilir
-     * (ya da sahte uyanma - spurious wakeup - olabilir). Bu yüzden koşul
-     * her uyanışta yeniden kontrol edilir.
+     * Koşul beklemesi tek aralık olarak ölçülür; pthread_cond_wait içindeki
+     * kilit geri alımı ayrıca mutex_ns'ye eklenmez (çift sayım engellenir).
      */
     bekleme_basi_ns = zaman_ns();
     while (t->sayi == t->kapasite && !t->kapaniyor) {
@@ -204,14 +203,16 @@ int tampon_ekle(Tampon *t, const char *thread_adi, int deger, double *bloke_ms)
         uint64_t bekleme_sonu_ns = zaman_ns();
         if (bekleme_basi_ns != UINT64_MAX && bekleme_sonu_ns != UINT64_MAX &&
             bekleme_sonu_ns >= bekleme_basi_ns) {
-            toplam_bloke_ns += bekleme_sonu_ns - bekleme_basi_ns;
+            kosul_ns = bekleme_sonu_ns - bekleme_basi_ns;
         }
     }
-    if (bloke_ms != NULL) {
-        *bloke_ms = (double)toplam_bloke_ns / 1e6;
+    if (olcum != NULL) {
+        olcum->mutex_bekleme_ns = mutex_ns;
+        olcum->kosul_bekleme_ns = kosul_ns;
+        olcum->toplam_bloke_ns = mutex_ns + kosul_ns;
     }
 
-    /* Program kapanıyorsa ekleme yapmadan çık. */
+    /* Program kapanıyorsa ekleme yapmadan çık (kesilen bekleme kaydedildi). */
     if (t->kapaniyor) {
         kilidi_birak(t, thread_adi);
         return TAMPON_KAPANDI;
@@ -232,20 +233,31 @@ int tampon_ekle(Tampon *t, const char *thread_adi, int deger, double *bloke_ms)
     return TAMPON_TAMAM;
 }
 
-int tampon_cikar(Tampon *t, const char *thread_adi, int *deger, double *bloke_ms)
+int tampon_ekle(Tampon *t, const char *thread_adi, int deger, double *bloke_ms)
 {
-    uint64_t toplam_bloke_ns = 0;
+    TamponOlcum olcum;
+    int rc = tampon_ekle_olcumlu(t, thread_adi, deger, &olcum);
+    if (bloke_ms != NULL) {
+        *bloke_ms = (double)olcum.toplam_bloke_ns / 1e6;
+    }
+    return rc;
+}
+
+int tampon_cikar_olcumlu(Tampon *t, const char *thread_adi, int *deger, TamponOlcum *olcum)
+{
+    uint64_t mutex_ns = 0;
+    uint64_t kosul_ns = 0;
     uint64_t bekleme_basi_ns;
     int bekledi = 0;
 
-    if (bloke_ms != NULL) {
-        *bloke_ms = 0.0;
+    if (olcum != NULL) {
+        memset(olcum, 0, sizeof(*olcum));
     }
     if (t == NULL || thread_adi == NULL || deger == NULL) {
         return TAMPON_HATA;
     }
 
-    toplam_bloke_ns += kilidi_al(t, thread_adi);
+    mutex_ns += kilidi_al(t, thread_adi);
 
     /* Tampon boşsa eleman gelene kadar bekle (yine "while" ile). */
     bekleme_basi_ns = zaman_ns();
@@ -260,18 +272,16 @@ int tampon_cikar(Tampon *t, const char *thread_adi, int *deger, double *bloke_ms
         uint64_t bekleme_sonu_ns = zaman_ns();
         if (bekleme_basi_ns != UINT64_MAX && bekleme_sonu_ns != UINT64_MAX &&
             bekleme_sonu_ns >= bekleme_basi_ns) {
-            toplam_bloke_ns += bekleme_sonu_ns - bekleme_basi_ns;
+            kosul_ns = bekleme_sonu_ns - bekleme_basi_ns;
         }
     }
-    if (bloke_ms != NULL) {
-        *bloke_ms = (double)toplam_bloke_ns / 1e6;
+    if (olcum != NULL) {
+        olcum->mutex_bekleme_ns = mutex_ns;
+        olcum->kosul_bekleme_ns = kosul_ns;
+        olcum->toplam_bloke_ns = mutex_ns + kosul_ns;
     }
 
-    /*
-     * Kapanış sırasında tampon boşsa çık. (Tamponda hâlâ eleman varsa
-     * kapanış anında da çıkarılabilir; ama çağıran taraf döngüsünü
-     * zaten durduracağı için burada da çıkmak yeterlidir.)
-     */
+    /* Program kapanıyorsa çıkarma yapmadan çık (kesilen bekleme kaydedildi). */
     if (t->kapaniyor) {
         kilidi_birak(t, thread_adi);
         return TAMPON_KAPANDI;
@@ -290,6 +300,16 @@ int tampon_cikar(Tampon *t, const char *thread_adi, int *deger, double *bloke_ms
 
     kilidi_birak(t, thread_adi);
     return TAMPON_TAMAM;
+}
+
+int tampon_cikar(Tampon *t, const char *thread_adi, int *deger, double *bloke_ms)
+{
+    TamponOlcum olcum;
+    int rc = tampon_cikar_olcumlu(t, thread_adi, deger, &olcum);
+    if (bloke_ms != NULL) {
+        *bloke_ms = (double)olcum.toplam_bloke_ns / 1e6;
+    }
+    return rc;
 }
 
 int tampon_dolu_mu(Tampon *t)
@@ -398,16 +418,17 @@ static int kilidi_al_sureli(Tampon *t, const char *thread_adi, int ms,
     return 1;
 }
 
-int tampon_aktar(Tampon *giris, Tampon *cikis, const char *thread_adi,
-                 int zaman_asimi_ms, int *deger, double *bloke_ms)
+int tampon_aktar_olcumlu(Tampon *giris, Tampon *cikis, const char *thread_adi,
+                         int zaman_asimi_ms, int *deger, TamponOlcum *olcum)
 {
-    uint64_t toplam_bloke_ns = 0;
+    uint64_t mutex_ns = 0;
+    uint64_t kosul_ns = 0;
     uint64_t bekleme_basi_ns;
     uint64_t kilit2_bekleme_ns = 0;
     int bekledi = 0;
 
-    if (bloke_ms != NULL) {
-        *bloke_ms = 0.0;
+    if (olcum != NULL) {
+        memset(olcum, 0, sizeof(*olcum));
     }
     if (giris == NULL || cikis == NULL || giris == cikis ||
         thread_adi == NULL || deger == NULL) {
@@ -415,7 +436,7 @@ int tampon_aktar(Tampon *giris, Tampon *cikis, const char *thread_adi,
     }
 
     /* 1) Giriş tamponunun kilidini al ve içinde eleman olmasını bekle. */
-    toplam_bloke_ns += kilidi_al(giris, thread_adi);
+    mutex_ns += kilidi_al(giris, thread_adi);
     bekleme_basi_ns = zaman_ns();
     while (giris->sayi == 0 && !giris->kapaniyor) {
         bekledi = 1;
@@ -425,13 +446,15 @@ int tampon_aktar(Tampon *giris, Tampon *cikis, const char *thread_adi,
         uint64_t bekleme_sonu_ns = zaman_ns();
         if (bekleme_basi_ns != UINT64_MAX && bekleme_sonu_ns != UINT64_MAX &&
             bekleme_sonu_ns >= bekleme_basi_ns) {
-            toplam_bloke_ns += bekleme_sonu_ns - bekleme_basi_ns;
+            kosul_ns = bekleme_sonu_ns - bekleme_basi_ns;
         }
     }
     if (giris->kapaniyor) {
         kilidi_birak(giris, thread_adi);
-        if (bloke_ms != NULL) {
-            *bloke_ms = (double)toplam_bloke_ns / 1e6;
+        if (olcum != NULL) {
+            olcum->mutex_bekleme_ns = mutex_ns;
+            olcum->kosul_bekleme_ns = kosul_ns;
+            olcum->toplam_bloke_ns = mutex_ns + kosul_ns;
         }
         return TAMPON_KAPANDI;
     }
@@ -443,29 +466,29 @@ int tampon_aktar(Tampon *giris, Tampon *cikis, const char *thread_adi,
     log_yaz(thread_adi, "%s, %s kilidini tutarken %s kilidini bekliyor",
             thread_adi, giris->ad, cikis->ad);
     if (!kilidi_al_sureli(cikis, thread_adi, zaman_asimi_ms, &kilit2_bekleme_ns)) {
-        toplam_bloke_ns += kilit2_bekleme_ns;
+        mutex_ns += kilit2_bekleme_ns;
         /* Kurtarma: tutulan kilidi bırak ki karşı taraf devam edebilsin. */
         log_yaz(thread_adi, "%s, %s kilidini %d ms'de alamadi -> %s kilidini birakip tekrar deneyecek",
                 thread_adi, cikis->ad, zaman_asimi_ms, giris->ad);
         kilidi_birak(giris, thread_adi);
-        if (bloke_ms != NULL) {
-            *bloke_ms = (double)toplam_bloke_ns / 1e6;
+        if (olcum != NULL) {
+            olcum->mutex_bekleme_ns = mutex_ns;
+            olcum->kosul_bekleme_ns = kosul_ns;
+            olcum->toplam_bloke_ns = mutex_ns + kosul_ns;
         }
         return TAMPON_ZAMAN_ASIMI;
     }
-    toplam_bloke_ns += kilit2_bekleme_ns;
+    mutex_ns += kilit2_bekleme_ns;
 
-    /*
-     * 3) Çıkış tamponu doluysa iki kilidi de bırak ve sonra tekrar dene.
-     *    (Burada koşul değişkeninde beklenseydi giriş kilidi süresiz
-     *    tutulmuş olurdu.) Eleman henüz alınmadığı için kayıp olmaz.
-     */
+    /* 3) Çıkış tamponu doluysa veya kapanıyorsa iki kilidi de bırak. */
     if (cikis->sayi == cikis->kapasite || cikis->kapaniyor) {
         int kapandi = cikis->kapaniyor;
         kilidi_birak(cikis, thread_adi);
         kilidi_birak(giris, thread_adi);
-        if (bloke_ms != NULL) {
-            *bloke_ms = (double)toplam_bloke_ns / 1e6;
+        if (olcum != NULL) {
+            olcum->mutex_bekleme_ns = mutex_ns;
+            olcum->kosul_bekleme_ns = kosul_ns;
+            olcum->toplam_bloke_ns = mutex_ns + kosul_ns;
         }
         return kapandi ? TAMPON_KAPANDI : TAMPON_TEKRAR_DENE;
     }
@@ -489,8 +512,21 @@ int tampon_aktar(Tampon *giris, Tampon *cikis, const char *thread_adi,
     /* Kilitler alındıkları sıranın tersiyle bırakılır. */
     kilidi_birak(cikis, thread_adi);
     kilidi_birak(giris, thread_adi);
-    if (bloke_ms != NULL) {
-        *bloke_ms = (double)toplam_bloke_ns / 1e6;
+    if (olcum != NULL) {
+        olcum->mutex_bekleme_ns = mutex_ns;
+        olcum->kosul_bekleme_ns = kosul_ns;
+        olcum->toplam_bloke_ns = mutex_ns + kosul_ns;
     }
     return TAMPON_TAMAM;
+}
+
+int tampon_aktar(Tampon *giris, Tampon *cikis, const char *thread_adi,
+                 int zaman_asimi_ms, int *deger, double *bloke_ms)
+{
+    TamponOlcum olcum;
+    int rc = tampon_aktar_olcumlu(giris, cikis, thread_adi, zaman_asimi_ms, deger, &olcum);
+    if (bloke_ms != NULL) {
+        *bloke_ms = (double)olcum.toplam_bloke_ns / 1e6;
+    }
+    return rc;
 }

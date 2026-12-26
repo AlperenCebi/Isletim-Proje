@@ -23,25 +23,32 @@ void *uretici_calis(void *arg)
     ThreadBaglam *b = (ThreadBaglam *)arg;
     const char *ad = b->ayar->ad;
     int sonraki_deger = 1;   /* Üretilen tamsayılar 1, 2, 3, ... şeklinde artar */
-    double bloke_ms;
-    uint64_t islem_basi, islem_sonu;
+    TamponOlcum olcum;
+    uint64_t islem_basi, islem_sonu, uyku_basi, uyku_sonu;
     int sonuc;
 
     log_yaz(ad, "%s baslatildi (uretici, %s tamponuna her %d ms'de bir)",
             ad, b->cikis->ad, b->ayar->sure_ms);
 
     while (calismaya_devam(b)) {
-        /* Tampona ekle ve bu işlemin ne kadar sürdüğünü ölç (kapanışta kesilse de). */
+        /* Tampona ekle ve toplam işlem süresi ile gerçek bloke süresini ayrı ölç. */
         islem_basi = zaman_ns();
-        sonuc = tampon_ekle(b->cikis, ad, sonraki_deger, &bloke_ms);
+        sonuc = tampon_ekle_olcumlu(b->cikis, ad, sonraki_deger, &olcum);
         islem_sonu = zaman_ns();
 
         if (islem_basi != UINT64_MAX && islem_sonu != UINT64_MAX &&
             islem_sonu >= islem_basi) {
-            metrics_bekleme(&b->metrik, islem_basi, islem_sonu, bloke_ms > 0.0);
-            b->ist.toplam_bekleme_ms += (double)(islem_sonu - islem_basi) / 1e6;
+            uint64_t islem_ns = islem_sonu - islem_basi;
+            uint64_t bloke_ns = olcum.toplam_bloke_ns;
+            if (bloke_ns > islem_ns) {
+                islem_ns = bloke_ns;
+            }
+            metrics_islem_bekleme(&b->metrik, islem_ns, bloke_ns);
+            b->ist.toplam_bekleme_ms += (double)islem_ns / 1e6;
             b->ist.bekleme_sayisi++;
-            b->ist.toplam_bloke_ms += bloke_ms;
+            b->ist.toplam_bloke_ms += (double)bloke_ns / 1e6;
+            b->ist.mutex_bekleme_ns += olcum.mutex_bekleme_ns;
+            b->ist.kosul_bekleme_ns += olcum.kosul_bekleme_ns;
         }
 
         if (sonuc != TAMPON_TAMAM) {
@@ -52,8 +59,14 @@ void *uretici_calis(void *arg)
         b->ist.uretilen++;
         sonraki_deger = (sonraki_deger == INT_MAX) ? 1 : (sonraki_deger + 1);
 
-        /* Üretim aralığı kadar bekle (kapanışta kesilebilir). */
+        /* Üretim aralığı (hesaplama/uyku) bloke süresinden ayrı ölçülür. */
+        uyku_basi = zaman_ns();
         kesilebilir_bekle_ms(b, b->ayar->sure_ms);
+        uyku_sonu = zaman_ns();
+        if (uyku_basi != UINT64_MAX && uyku_sonu != UINT64_MAX &&
+            uyku_sonu >= uyku_basi) {
+            b->ist.hesaplama_uyku_ns += uyku_sonu - uyku_basi;
+        }
     }
 
     log_yaz(ad, "%s sonlandi (%ld eleman uretti)", ad, b->ist.uretilen);

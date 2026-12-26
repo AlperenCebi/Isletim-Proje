@@ -1,0 +1,99 @@
+
+--- CONFIG BILGILERI ---
+Calisma suresi: 60 saniye
+Deadlock modu: Pasif
+
+Tamponlar (1):
+A: kapasite=20
+
+Threadler (20):
+P1 | Uretici | Giris: - | Cikis: A | Sure: 10 ms
+P2 | Uretici | Giris: - | Cikis: A | Sure: 10 ms
+P3 | Uretici | Giris: - | Cikis: A | Sure: 10 ms
+P4 | Uretici | Giris: - | Cikis: A | Sure: 10 ms
+P5 | Uretici | Giris: - | Cikis: A | Sure: 10 ms
+P6 | Uretici | Giris: - | Cikis: A | Sure: 10 ms
+P7 | Uretici | Giris: - | Cikis: A | Sure: 10 ms
+P8 | Uretici | Giris: - | Cikis: A | Sure: 10 ms
+P9 | Uretici | Giris: - | Cikis: A | Sure: 10 ms
+P10 | Uretici | Giris: - | Cikis: A | Sure: 10 ms
+C1 | Tuketici | Giris: A | Cikis: - | Sure: 10 ms
+C2 | Tuketici | Giris: A | Cikis: - | Sure: 10 ms
+C3 | Tuketici | Giris: A | Cikis: - | Sure: 10 ms
+C4 | Tuketici | Giris: A | Cikis: - | Sure: 10 ms
+C5 | Tuketici | Giris: A | Cikis: - | Sure: 10 ms
+C6 | Tuketici | Giris: A | Cikis: - | Sure: 10 ms
+C7 | Tuketici | Giris: A | Cikis: - | Sure: 10 ms
+C8 | Tuketici | Giris: A | Cikis: - | Sure: 10 ms
+C9 | Tuketici | Giris: A | Cikis: - | Sure: 10 ms
+C10 | Tuketici | Giris: A | Cikis: - | Sure: 10 ms
+Sistem baslatiliyor: 1 tampon, 20 thread, 60 sn
+
+================ SONUC OZETI ================
+ID   Tur         Uretti   Tuketti Ort.bekl(ms)    Bloke(ms) ZamanAsimi
+P1   uretici       5958         0        0.003        5.671          0
+P2   uretici       5959         0        0.003        5.756          0
+P3   uretici       5959         0        0.003        6.517          0
+P4   uretici       5959         0        0.003        4.552          0
+P5   uretici       5959         0        0.003        7.239          0
+P6   uretici       5959         0        0.003        4.423          0
+P7   uretici       5959         0        0.003        5.958          0
+P8   uretici       5959         0        0.003        5.471          0
+P9   uretici       5959         0        0.003        5.486          0
+P10  uretici       5958         0        0.004        6.609          0
+C1   tuketici         0      5959        0.004       18.390          0
+C2   tuketici         0      5959        0.005       24.143          0
+C3   tuketici         0      5959        0.005       24.723          0
+C4   tuketici         0      5959        0.004       18.570          0
+C5   tuketici         0      5959        0.004       19.503          0
+C6   tuketici         0      5958        0.005       24.290          0
+C7   tuketici         0      5959        0.005       26.725          0
+C8   tuketici         0      5958        0.006       29.315          0
+C9   tuketici         0      5959        0.005       26.869          0
+C10  tuketici         0      5959        0.006       28.018          0
+---------------------------------------------
+Kilitlenme (zaman asimi)  : 0 kez, 0.00 kez/dakika
+Kilitlenme (izleyici WFG) : 0 kez tespit edildi
+
+=== PERFORMANS OZETI ===
+sure_sn=60.052412
+ilk_uretim=59588
+ara_uretim=0
+nihai_tuketim=59588
+ara_tuketim=0
+throughput_oge_sn=992.266561
+bekleme_sayisi=119176
+ortalama_bekleme_ms=0.004044
+toplam_bloke_ms=298.226501
+deadlock_sayisi=0
+deadlock_sikligi_sn=0.000000
+cpu_yuzde=2.299423
+thread=P1 bloke_ms=5.670900 bekleme_sayisi=5958
+thread=P2 bloke_ms=5.756100 bekleme_sayisi=5959
+thread=P3 bloke_ms=6.516600 bekleme_sayisi=5959
+thread=P4 bloke_ms=4.551900 bekleme_sayisi=5959
+thread=P5 bloke_ms=7.238800 bekleme_sayisi=5959
+thread=P6 bloke_ms=4.423100 bekleme_sayisi=5959
+thread=P7 bloke_ms=5.957900 bekleme_sayisi=5959
+thread=P8 bloke_ms=5.470800 bekleme_sayisi=5959
+thread=P9 bloke_ms=5.485900 bekleme_sayisi=5959
+thread=P10 bloke_ms=6.609100 bekleme_sayisi=5958
+thread=C1 bloke_ms=18.390100 bekleme_sayisi=5959
+thread=C2 bloke_ms=24.142800 bekleme_sayisi=5959
+thread=C3 bloke_ms=24.722601 bekleme_sayisi=5959
+thread=C4 bloke_ms=18.569700 bekleme_sayisi=5959
+thread=C5 bloke_ms=19.503300 bekleme_sayisi=5959
+thread=C6 bloke_ms=24.289900 bekleme_sayisi=5958
+thread=C7 bloke_ms=26.725300 bekleme_sayisi=5959
+thread=C8 bloke_ms=29.314700 bekleme_sayisi=5958
+thread=C9 bloke_ms=26.868900 bekleme_sayisi=5959
+thread=C10 bloke_ms=28.018100 bekleme_sayisi=5959
+tamponda_kalan=0
+yarim_aktarim=0
+mutex_bekleme_ms=94.825700
+kosul_bekleme_ms=203.400801
+hesaplama_uyku_ms=1200496.887274
+bloke_olay_sayisi=287
+cekisme_olay_sayisi=135
+oge_korunumu=TUTARLI
+=============================================

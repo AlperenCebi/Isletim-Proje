@@ -33,6 +33,21 @@ int metrics_bekleme(thread_metrics_t *m, uint64_t begin, uint64_t end, bool blok
     return 0;
 }
 
+/*
+ * Tampon işleminin toplam süresini (islem_ns) ve gerçek bloke süresini (bloke_ns)
+ * çift saymadan tek işlem kaydı olarak işler.
+ */
+int metrics_islem_bekleme(thread_metrics_t *m, uint64_t islem_ns, uint64_t bloke_ns) {
+    if (!m || islem_ns == UINT64_MAX || bloke_ns == UINT64_MAX || bloke_ns > islem_ns)
+        return EINVAL;
+    if (UINT64_MAX - m->bekleme_ns < islem_ns || m->bekleme_sayisi == UINT64_MAX ||
+        UINT64_MAX - m->bloke_ns < bloke_ns) return EOVERFLOW;
+    m->bekleme_ns += islem_ns;
+    ++m->bekleme_sayisi;
+    m->bloke_ns += bloke_ns;
+    return 0;
+}
+
 /* Sürecin toplam CPU zamanını (kullanıcı + çekirdek) nanosaniye cinsinden okur. */
 int metrics_cpu_ns(uint64_t *sonuc) {
     struct timespec ts;
